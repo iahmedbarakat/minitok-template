@@ -1,0 +1,346 @@
+{
+ "corpus_chars": 3601,
+ "corpus_bytes": 3632,
+ "minitok": {
+  "tokens": 752,
+  "distinct_lexemes": 325,
+  "dfa_states": 42,
+  "token_classes": 7,
+  "by_type": {
+   "WORD": 532,
+   "OP": 90,
+   "PUNCT": 87,
+   "INT": 19,
+   "UNKNOWN": 19,
+   "FLOAT": 3,
+   "IDENT": 2
+  },
+  "unknown_chars": "🚀👍🏽🇧🇭❤️مرحبابالعالم"
+ },
+ "tiktoken": {
+  "tokens": 844,
+  "distinct_ids": 432,
+  "vocab_size": 100277
+ },
+ "scratch_bpe": {
+  "merges": 200,
+  "vocab_size": 287,
+  "tokens": 1666,
+  "first_merges": [
+   "  ",
+   "e ",
+   "s ",
+   "==",
+   "th",
+   "er",
+   "    ",
+   "an",
+   "t ",
+   "in",
+   "on",
+   ", ",
+   "en",
+   "ar",
+   "d "
+  ],
+  "rare_words": {
+   "antidisestablishmentarianism": [
+    " an",
+    "t",
+    "id",
+    "is",
+    "e",
+    "st",
+    "ab",
+    "l",
+    "is",
+    "h",
+    "m",
+    "ent",
+    "ar",
+    "i",
+    "an",
+    "is",
+    "m"
+   ],
+   "pneumonoultramicroscopicsilicovolcanoconiosis": [
+    " p",
+    "ne",
+    "um",
+    "on",
+    "o",
+    "ul",
+    "t",
+    "ra",
+    "m",
+    "ic",
+    "r",
+    "os",
+    "co",
+    "p",
+    "ic",
+    "s",
+    "il",
+    "i",
+    "co",
+    "v",
+    "ol",
+    "can",
+    "o",
+    "con",
+    "i",
+    "os",
+    "is"
+   ],
+   "determinization": [
+    " ",
+    "determin",
+    "iz",
+    "ation"
+   ]
+  }
+ },
+ "rare_words": {
+  "antidisestablishmentarianism": {
+   "tiktoken": [
+    " ant",
+    "idis",
+    "establish",
+    "ment",
+    "arian",
+    "ism"
+   ],
+   "minitok": [
+    "WORD"
+   ]
+  },
+  "pneumonoultramicroscopicsilicovolcanoconiosis": {
+   "tiktoken": [
+    " pneum",
+    "on",
+    "oul",
+    "tram",
+    "icro",
+    "sc",
+    "op",
+    "ics",
+    "il",
+    "ic",
+    "ov",
+    "ol",
+    "cano",
+    "con",
+    "iosis"
+   ],
+   "minitok": [
+    "WORD"
+   ]
+  },
+  "determinization": {
+   "tiktoken": [
+    " determin",
+    "ization"
+   ],
+   "minitok": [
+    "WORD"
+   ]
+  },
+  "Bahrain": {
+   "tiktoken": [
+    " Bahrain"
+   ],
+   "minitok": [
+    "WORD"
+   ]
+  },
+  "because": {
+   "tiktoken": [
+    " because"
+   ],
+   "minitok": [
+    "WORD"
+   ]
+  },
+  "people": {
+   "tiktoken": [
+    " people"
+   ],
+   "minitok": [
+    "WORD"
+   ]
+  },
+  "language": {
+   "tiktoken": [
+    " language"
+   ],
+   "minitok": [
+    "WORD"
+   ]
+  }
+ },
+ "identifiers": {
+  "x_1": {
+   "tiktoken": [
+    "x",
+    "_",
+    "1"
+   ],
+   "minitok": [
+    "IDENT"
+   ]
+  },
+  "total_token_count_per_line": {
+   "tiktoken": [
+    "total",
+    "_token",
+    "_count",
+    "_per",
+    "_line"
+   ],
+   "minitok": [
+    "IDENT"
+   ]
+  },
+  "build_token_dfa": {
+   "tiktoken": [
+    "build",
+    "_token",
+    "_d",
+    "fa"
+   ],
+   "minitok": [
+    "IDENT"
+   ]
+  },
+  "cl100k_base": {
+   "tiktoken": [
+    "cl",
+    "100",
+    "k",
+    "_base"
+   ],
+   "minitok": [
+    "IDENT"
+   ]
+  }
+ },
+ "numbers": {
+  "7": {
+   "tiktoken": [
+    "7"
+   ],
+   "minitok": [
+    "INT"
+   ]
+  },
+  "42": {
+   "tiktoken": [
+    "42"
+   ],
+   "minitok": [
+    "INT"
+   ]
+  },
+  "2026": {
+   "tiktoken": [
+    "202",
+    "6"
+   ],
+   "minitok": [
+    "INT"
+   ]
+  },
+  "3.14159": {
+   "tiktoken": [
+    "3",
+    ".",
+    "141",
+    "59"
+   ],
+   "minitok": [
+    "FLOAT"
+   ]
+  },
+  "1000000": {
+   "tiktoken": [
+    "100",
+    "000",
+    "0"
+   ],
+   "minitok": [
+    "INT"
+   ]
+  },
+  "9876543210": {
+   "tiktoken": [
+    "987",
+    "654",
+    "321",
+    "0"
+   ],
+   "minitok": [
+    "INT"
+   ]
+  },
+  "0.000125": {
+   "tiktoken": [
+    "0",
+    ".",
+    "000",
+    "125"
+   ],
+   "minitok": [
+    "FLOAT"
+   ]
+  }
+ },
+ "emoji": {
+  "🚀": {
+   "utf8_bytes": 4,
+   "tiktoken_tokens": 3,
+   "minitok": [
+    "UNKNOWN"
+   ]
+  },
+  "👍🏽": {
+   "utf8_bytes": 8,
+   "tiktoken_tokens": 6,
+   "minitok": [
+    "UNKNOWN",
+    "UNKNOWN"
+   ]
+  },
+  "🇧🇭": {
+   "utf8_bytes": 8,
+   "tiktoken_tokens": 6,
+   "minitok": [
+    "UNKNOWN",
+    "UNKNOWN"
+   ]
+  },
+  "❤️": {
+   "utf8_bytes": 6,
+   "tiktoken_tokens": 3,
+   "minitok": [
+    "UNKNOWN",
+    "UNKNOWN"
+   ]
+  },
+  "مرحبا": {
+   "utf8_bytes": 10,
+   "tiktoken_tokens": 5,
+   "minitok": [
+    "UNKNOWN",
+    "UNKNOWN",
+    "UNKNOWN",
+    "UNKNOWN",
+    "UNKNOWN"
+   ]
+  }
+ },
+ "chars_per_token": {
+  "minitok": 4.79,
+  "tiktoken": 4.27,
+  "scratch_bpe": 2.16
+ }
+}

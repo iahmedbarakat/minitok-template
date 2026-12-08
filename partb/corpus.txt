@@ -1,0 +1,72 @@
+Tokenizers: from automata theory to large language models
+==========================================================
+
+A tokenizer is the first stage of almost every compiler and of every large
+language model. In a compiler, the lexer reads characters and groups them into
+tokens such as identifiers, numbers and operators. In a language model, the
+tokenizer turns raw text into integer ids that the network can embed. Both jobs
+look similar, but they are built on very different ideas.
+
+Classical lexers are described with regular expressions. Each expression is
+compiled into a nondeterministic finite automaton using Thompson's construction,
+and the automata are merged and determinized with the subset construction. The
+result is a single deterministic finite automaton that runs in linear time: it
+reads each character exactly once and never backtracks more than the length of
+the longest token. Maximal munch picks the longest match, and the order of the
+rules breaks ties, so the keyword "while" beats the identifier rule.
+
+Modern models instead use byte pair encoding. Training starts from the 256
+possible bytes and repeatedly merges the most frequent adjacent pair. After
+roughly 100000 merges the vocabulary contains whole words like "the" and
+"function", fragments like "ization", and plenty of strange pieces. There are
+no grammar rules at all; the segmentation is learned purely from frequency.
+
+Rare words show the difference clearly. A regular lexer treats
+antidisestablishmentarianism, pneumonoultramicroscopicsilicovolcanoconiosis,
+determinization and Bahrain exactly the same way: one WORD token each. A BPE
+tokenizer splits uncommon words into several sub-word pieces, while common
+words such as because, people and language usually stay whole.
+
+Numbers are another interesting case. Consider the values 7, 42, 2026,
+3.14159, 1000000, 9876543210 and 0.000125. A lexer with a NUMBER rule emits
+exactly one token per number. The cl100k_base encoding instead breaks long
+digit strings into groups of at most three digits, so 9876543210 becomes four
+tokens, which is one reason language models struggle with arithmetic.
+
+Emoji and non-Latin scripts are handled byte by byte. A rocket 🚀, a thumbs up
+with a skin tone 👍🏽, the flag of Bahrain 🇧🇭 and a heart ❤️ are each several
+UTF-8 bytes, and BPE may need more than one token for them. Our tiny lexer has
+no rule for them at all, so the comparison script records them as UNKNOWN.
+Arabic text is similar: مرحبا بالعالم is beautiful but costly for an English
+centric vocabulary.
+
+Below is a short program in our toy language, followed by some Python.
+
+total = 3.14 + x_1
+count = 0
+while count < 10 do
+    total = total * 2 + count
+    count = count + 1
+end
+if total == 2048 then print total end
+
+def scan(dfa, text):
+    pos, out = 0, []
+    while pos < len(text):
+        state, i, last = dfa.start, pos, None
+        while i < len(text) and state is not None:
+            state = dfa.step(state, text[i])
+            i += 1
+            if state in dfa.accepts:
+                last = (dfa.accepts[state], i)
+        if last is None:
+            raise ScanError(pos)
+        out.append((last[0], text[pos:last[1]], pos))
+        pos = last[1]
+    return out
+
+The two approaches answer different questions. A DFA answers "is this string
+in the language, and where does each token end?" with a guarantee that the
+answer follows the rules exactly. BPE answers "how can this text be compressed
+into ids that a neural network can learn from?" and accepts any input, even
+text it has never seen, because every byte is always in the vocabulary.

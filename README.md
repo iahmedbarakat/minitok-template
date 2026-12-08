@@ -127,3 +127,39 @@ Partial bonus is not awarded; the gate is all-or-nothing.
    run at least once (even if red).
 2. **Final submission:** the last push before the deadline announced on
    Blackboard is graded.
+
+---
+
+## Implementation notes (student section)
+
+**Autograder:** `python grading/run_tests.py` → base **70/70**, bonus **8/8**.
+
+| Module | What it does |
+|---|---|
+| `minitok/regex_compiler.py` | Recursive-descent parser (`union → concat → star → atom`, which gives `* > concat > |`) → AST → NFA by Sipser's Lemma 1.55 (Theorems 1.45 union, 1.47 concat, 1.49 star), then one final accept state (Exercise 1.11). |
+| `minitok/automata.py` | `NFA`/`DFA` models and `simulate`, `eps_closure` (DFS, cycle-safe), `determinize` (Sipser Theorem 1.39 subset construction, reachable subsets only, with priority labels), `build_token_dfa` (renumber each class NFA, ε-union under a new start, determinize once), `scan` (maximal munch). |
+| `minitok/spec.py` | `load_spec` from a path or a JSON string; validates and compiles every regex; rejects nullable regexes. |
+| `minitok/bpe_from_scratch.py` | Character-level BPE: most frequent pair first, ties → lexicographically smallest pair. |
+| `partb/compare.py` | minitok vs tiktoken `cl100k_base` + scratch BPE on `partb/corpus.txt` → `partb/results.json`. |
+| `partb/make_report.py` | Typesets `report.pdf` from `results.json` (uses `reportlab`, report generation only). |
+
+Design decisions (all forced or allowed by the canonical tests / docstrings):
+
+- **Meaning of `*`.** On a single symbol or class, `x*` is one-or-more (`ab*` rejects `a`). On a parenthesized
+  group inside a longer regex, `(…)*` is Sipser's zero-or-more (`(a|bb)*c` accepts `c`; `<letter>(<letter>|<digit>|_)*`
+  accepts `x`). When the starred group *is* the whole regex (`( |\t)*`) it is one-or-more, because a token is never
+  empty. Any regex that can still match ε (e.g. `(a)*(b)*`) is rejected by `load_spec`.
+- **Lenient JSON escapes.** Specs may write regex escapes such as `\+` or `\-` with one backslash (invalid in strict
+  JSON; the canonical tests do this). `load_spec` tries strict JSON first, then retries with stray backslashes doubled.
+- **Dead state.** As in Sipser, the empty subset ∅ is an explicit DFA state (`dfa.dead`) that loops to itself, so
+  transitions are total over the alphabet; characters outside the alphabet are rejected.
+- **`x*` = one or more** is built as `x(x)*`: Theorem 1.47 (concatenation) of `x` with Theorem 1.49 (star) of `x`.
+- **Priority.** A DFA state containing several labeled NFA accepts takes the class declared first in the spec.
+- **Word boundary.** A token ending in a letter/digit/`_` may not be glued to another one: `9lives` is a
+  `ScanError` at position 1 (as the tests require), not `INT 9` + `IDENT lives`.
+
+## Tools used
+
+- Python 3 standard library (Part A and bonus); `tiktoken` (Part B only); `reportlab` (to typeset `report.pdf`).
+- Claude (Anthropic AI assistant) helped write and explain the code; I reviewed and tested every part
+  and can explain each function.

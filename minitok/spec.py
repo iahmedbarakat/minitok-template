@@ -36,6 +36,9 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .automata import eps_closure
+from .regex_compiler import RegexSyntaxError, compile_regex
+
 
 class SpecError(ValueError):
     """Raised when a token specification is invalid."""
@@ -57,6 +60,39 @@ class TokenSpec:
         return [t.name for t in self.tokens]
 
 
+def _read_source(source: str | Path) -> str:
+    """A Path, or a string not starting with '{', is a file path; else JSON text."""
+    if isinstance(source, str) and source.lstrip().startswith(("{", "[")):
+        return source
+    try:
+        return Path(source).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise SpecError(f"cannot read spec file {source}: {exc.strerror}") from None
+
+
+_JSON_ESCAPES = set('"\\/bfnrtu')
+
+
+def _parse_json(text: str):
+    """json.loads, but tolerant of regex escapes such as \\+ or \\- written
+    with a single backslash (invalid in strict JSON). Strict parsing is tried
+    first; on failure, every backslash that does not start a valid JSON
+    escape is doubled, so "\\+" reaches the regex compiler as the escape \\+."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        out, i = [], 0
+        while i < len(text):
+            if text[i] == "\\":
+                nxt = text[i + 1] if i + 1 < len(text) else ""
+                out.append("\\" + nxt if nxt in _JSON_ESCAPES and nxt else "\\\\")
+                i += 2 if nxt in _JSON_ESCAPES and nxt else 1
+            else:
+                out.append(text[i])
+                i += 1
+        return json.loads("".join(out))   # still invalid -> JSONDecodeError
+
+
 def load_spec(source: str | Path) -> TokenSpec:
     """Load and validate a token specification from a JSON file path or a
     JSON string.
@@ -72,5 +108,38 @@ def load_spec(source: str | Path) -> TokenSpec:
     Returns a TokenSpec preserving the declared order (order defines
     priority for maximal-munch tie-breaking: earlier = higher priority).
     """
-    # TODO(PART A1): implement
-    raise NotImplementedError("load_spec is not implemented yet (Part A1)")
+    try:
+        data = _parse_json(_read_source(source))
+    except json.JSONDecodeError as exc:
+        raise SpecError(f"malformed JSON: {exc}") from None
+    if not isinstance(data, dict) or not isinstance(data.get("tokens"), list):
+        raise SpecError('spec must be a JSON object with a "tokens" list')
+    if not data["tokens"]:
+        raise SpecError('"tokens" list is empty')
+
+    spec, seen = TokenSpec(), set()
+    for i, entry in enumerate(data["tokens"]):
+        where = f"tokens[{i}]"
+        if not isinstance(entry, dict):
+            raise SpecError(f"{where}: each token must be a JSON object")
+        name, regex, skip = entry.get("name"), entry.get("regex"), entry.get("skip", False)
+        if not isinstance(name, str) or not name:
+            raise SpecError(f'{where}: missing or empty "name"')
+        where += f" ({name})"
+        if name in seen:
+            raise SpecError(f"{where}: duplicate token name {name!r}")
+        seen.add(name)
+        if not isinstance(regex, str):
+            raise SpecError(f'{where}: missing "regex" string')
+        if not regex:
+            raise SpecError(f"{where}: empty regex")
+        if not isinstance(skip, bool):
+            raise SpecError(f'{where}: "skip" must be true or false')
+        try:
+            nfa = compile_regex(regex)      # catches unbalanced (), <unknown>, ...
+        except RegexSyntaxError as exc:
+            raise SpecError(f"{where}: {exc}") from None
+        if eps_closure(nfa, {nfa.start}) & nfa.accepts:
+            raise SpecError(f"{where}: regex {regex!r} can match the empty string")
+        spec.tokens.append(TokenClass(name, regex, skip))
+    return spec
